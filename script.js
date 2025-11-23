@@ -3,10 +3,9 @@ const API_BASE = "http://localhost:3000/api";
 
 // Global state
 let currentUser = null;
+let currentFarmStatus = null;
 
-// DOM Elements (same as before)
-const authSection = document.getElementById("auth-section");
-const mainApp = document.getElementById("main-app");
+// DOM Elements
 const usernameInput = document.getElementById("username");
 const passwordInput = document.getElementById("password");
 const loginBtn = document.getElementById("login-btn");
@@ -31,17 +30,19 @@ const investorsList = document.getElementById("investors-list");
 const harvestBtn = document.getElementById("harvest-btn");
 const harvestResult = document.getElementById("harvest-result");
 const usageHistoryList = document.getElementById("usage-history-list");
+const themeToggleBtn = document.getElementById("theme-toggle");
 
-// Event Listeners
-loginBtn.addEventListener("click", handleLogin);
-registerBtn.addEventListener("click", handleRegister);
-logoutBtn.addEventListener("click", handleLogout);
-submitUsageBtn.addEventListener("click", handleWaterUsage);
-buySharesBtn.addEventListener("click", handleBuyShares);
-harvestBtn.addEventListener("click", handleHarvest);
-sharesToBuyInput.addEventListener("input", updateSharesCost);
+// Event Listeners (Conditional)
+if (loginBtn) loginBtn.addEventListener("click", handleLogin);
+if (registerBtn) registerBtn.addEventListener("click", handleRegister);
+if (logoutBtn) logoutBtn.addEventListener("click", handleLogout);
+if (submitUsageBtn) submitUsageBtn.addEventListener("click", handleWaterUsage);
+if (buySharesBtn) buySharesBtn.addEventListener("click", handleBuyShares);
+if (harvestBtn) harvestBtn.addEventListener("click", handleHarvest);
+if (sharesToBuyInput) sharesToBuyInput.addEventListener("input", updateSharesCost);
+if (themeToggleBtn) themeToggleBtn.addEventListener("click", toggleTheme);
 
-// API Functions
+// API Functions (same as before)
 async function apiCall(endpoint, method = "GET", data = null) {
   try {
     const options = {
@@ -83,10 +84,7 @@ async function handleLogin() {
     const result = await apiCall("/login", "POST", { username, password });
     currentUser = result.user;
     localStorage.setItem("currentUser", JSON.stringify(currentUser));
-    loadAppData();
-    showMainApp();
-    clearAuthForm();
-    showAuthMessage("Login successful!", "success");
+    window.location.href = "dashboard.html";
   } catch (error) {
     showAuthMessage(error.message);
   }
@@ -112,9 +110,13 @@ async function handleRegister() {
   }
 
   try {
-    const result = await apiCall("/register", "POST", { username, password });
-    showAuthMessage("Registration successful! Please login.", "success");
-    clearAuthForm();
+    await apiCall("/register", "POST", { username, password });
+    
+    // Auto-login after registration
+    const loginResult = await apiCall("/login", "POST", { username, password });
+    currentUser = loginResult.user;
+    localStorage.setItem("currentUser", JSON.stringify(currentUser));
+    window.location.href = "dashboard.html";
   } catch (error) {
     showAuthMessage(error.message);
   }
@@ -138,9 +140,8 @@ async function handleWaterUsage() {
     // Update current user data
     currentUser.points = result.newPoints;
     currentUser.totalWaterSaved = result.totalWaterSaved;
+    localStorage.setItem("currentUser", JSON.stringify(currentUser)); // Update storage
 
-    // Update UI
-    updateUserDisplay();
     waterUsageInput.value = "";
     loadWaterHistory();
 
@@ -177,9 +178,8 @@ async function handleBuyShares() {
     // Update current user data
     currentUser.points = result.newPoints;
     currentUser.shares = result.totalShares;
+    localStorage.setItem("currentUser", JSON.stringify(currentUser)); // Update storage
 
-    // Update UI
-    updateUserDisplay();
     loadFarmStatus();
     loadInvestors();
 
@@ -200,7 +200,6 @@ async function handleHarvest() {
 
     // Reload data
     loadFarmStatus();
-    loadUserData();
     loadInvestors();
 
     // Show harvest results
@@ -239,18 +238,12 @@ async function handleHarvest() {
 }
 
 // Data loading functions
-async function loadAppData() {
-  await loadUserData();
-  await loadFarmStatus();
-  await loadInvestors();
-  await loadWaterHistory();
-}
-
 async function loadUserData() {
   try {
     const user = await apiCall(`/user/${currentUser.id}`);
     currentUser = { ...currentUser, ...user };
-    updateUserDisplay();
+    localStorage.setItem("currentUser", JSON.stringify(currentUser)); // Sync storage
+    if (displayUsername) updateUserDisplay();
   } catch (error) {
     console.error("Failed to load user data:", error);
   }
@@ -259,7 +252,10 @@ async function loadUserData() {
 async function loadFarmStatus() {
   try {
     const farm = await apiCall("/farm-status");
+    currentFarmStatus = farm; // Store globally
     updateFarmDisplay(farm);
+    // Also update user display to refresh percentage if needed
+    if (displayUsername) updateUserDisplay();
   } catch (error) {
     console.error("Failed to load farm status:", error);
   }
@@ -283,38 +279,46 @@ async function loadWaterHistory() {
   }
 }
 
-// UI Update functions (same as before)
+// UI Update functions
 function updateSharesCost() {
+  if (!sharesCostDisplay) return;
   const sharesToBuy = parseInt(sharesToBuyInput.value) || 0;
-  // This will be updated when farm status loads
   const sharePrice = parseInt(sharePriceDisplay.textContent) || 10;
   const totalCost = sharesToBuy * sharePrice;
   sharesCostDisplay.textContent = totalCost;
 }
 
 function updateUserDisplay() {
+  if (!displayUsername) return;
   displayUsername.textContent = currentUser.username;
-  pointsDisplay.textContent = currentUser.points;
-  waterSavedDisplay.textContent = `${currentUser.totalWaterSaved} liters`;
-  userSharesDisplay.textContent = currentUser.shares;
+  if (pointsDisplay) pointsDisplay.textContent = currentUser.points;
+  if (waterSavedDisplay) waterSavedDisplay.textContent = `${currentUser.totalWaterSaved} liters`;
+  if (userSharesDisplay) userSharesDisplay.textContent = currentUser.shares;
 
-  // Calculate ownership percentage
-  const totalShares =
-    parseInt(totalSharesDisplay.textContent.replace(",", "")) || 10000;
-  const percentage = ((currentUser.shares / totalShares) * 100).toFixed(2);
-  ownershipPercentage.textContent = `${percentage}%`;
+  if (ownershipPercentage) {
+    let totalShares = 10000; // Default fallback
+    
+    if (currentFarmStatus && currentFarmStatus.totalShares) {
+      totalShares = currentFarmStatus.totalShares;
+    } else if (totalSharesDisplay) {
+      // Fallback to DOM if available (e.g. on investment page)
+      totalShares = parseInt(totalSharesDisplay.textContent.replace(",", "")) || 10000;
+    }
+
+    const percentage = ((currentUser.shares / totalShares) * 100).toFixed(2);
+    ownershipPercentage.textContent = `${percentage}%`;
+  }
 }
 
 function updateFarmDisplay(farm) {
-  totalSharesDisplay.textContent = farm.totalShares.toLocaleString();
-  availableSharesDisplay.textContent = farm.availableShares.toLocaleString();
-  sharePriceDisplay.textContent = farm.sharePrice;
-  nextHarvestDisplay.textContent = new Date(
-    farm.nextHarvest
-  ).toLocaleDateString();
+  if (totalSharesDisplay) totalSharesDisplay.textContent = farm.totalShares.toLocaleString();
+  if (availableSharesDisplay) availableSharesDisplay.textContent = farm.availableShares.toLocaleString();
+  if (sharePriceDisplay) sharePriceDisplay.textContent = farm.sharePrice;
+  if (nextHarvestDisplay) nextHarvestDisplay.textContent = new Date(farm.nextHarvest).toLocaleDateString();
 }
 
 function updateInvestorsDisplay(investors) {
+  if (!investorsList) return;
   investorsList.innerHTML = "";
 
   if (investors.length === 0) {
@@ -336,6 +340,7 @@ function updateInvestorsDisplay(investors) {
 }
 
 function updateWaterHistoryDisplay(logs) {
+  if (!usageHistoryList) return;
   usageHistoryList.innerHTML = "";
 
   if (logs.length === 0) {
@@ -353,9 +358,9 @@ function updateWaterHistoryDisplay(logs) {
     logItem.innerHTML = `
             <div class="log-date">${log.month} ${log.year}</div>
             <div class="log-details">
-                <span>Usage: ${log.monthlyUsage}L</span>
-                <span>Saved: ${log.waterSaved}L</span>
-                <span class="${pointsClass}">${pointsSign}${log.pointsEarned} points</span>
+            <span>Usage: ${log.monthlyUsage}L</span>
+            <span>Saved: ${log.waterSaved}L</span>
+            <span class="${pointsClass}">${pointsSign}${log.pointsEarned} points</span>
             </div>
         `;
 
@@ -363,41 +368,111 @@ function updateWaterHistoryDisplay(logs) {
   });
 }
 
-// UI State management (same as before)
-function showAuthSection() {
-  authSection.style.display = "block";
-  mainApp.style.display = "none";
-}
-
-function showMainApp() {
-  authSection.style.display = "none";
-  mainApp.style.display = "block";
-}
-
-function clearAuthForm() {
-  usernameInput.value = "";
-  passwordInput.value = "";
-  authMessage.textContent = "";
-}
-
 function showAuthMessage(message, type = "error") {
+  if (!authMessage) return;
   authMessage.textContent = message;
   authMessage.style.color = type === "success" ? "#27ae60" : "#e74c3c";
 }
 
 function handleLogout() {
+  console.log("Logging out...");
   currentUser = null;
   localStorage.removeItem("currentUser");
-  showAuthSection();
+  window.location.href = "index.html";
+}
+
+// Theme Management
+function initTheme() {
+  console.log("Initializing theme...");
+  const savedTheme = localStorage.getItem("theme") || "dark";
+  
+  if (savedTheme === "light") {
+    document.body.classList.add("light-theme");
+  } else {
+    document.body.classList.remove("light-theme");
+  }
+  updateThemeIcon(savedTheme);
+}
+
+function toggleTheme() {
+  console.log("Toggling theme...");
+  const isLight = document.body.classList.contains("light-theme");
+  if (isLight) {
+    document.body.classList.remove("light-theme");
+    localStorage.setItem("theme", "dark");
+    updateThemeIcon("dark");
+  } else {
+    document.body.classList.add("light-theme");
+    localStorage.setItem("theme", "light");
+    updateThemeIcon("light");
+  }
+}
+
+function updateThemeIcon(theme) {
+  if (!themeToggleBtn) return;
+  const icon = themeToggleBtn.querySelector("i");
+  if (theme === "light") {
+    icon.classList.remove("fa-sun");
+    icon.classList.add("fa-moon");
+  } else {
+    icon.classList.remove("fa-moon");
+    icon.classList.add("fa-sun");
+  }
+}
+
+// Check Authentication
+function checkAuth() {
+  const savedUser = localStorage.getItem("currentUser");
+  const currentPage = window.location.pathname.split("/").pop();
+  const isAuthPage = currentPage === "index.html" || currentPage === "";
+
+  if (savedUser) {
+    try {
+      currentUser = JSON.parse(savedUser);
+      // Normalize ID
+      if (currentUser && !currentUser.id && currentUser._id) {
+        currentUser.id = currentUser._id;
+      }
+
+      if (currentUser && currentUser.id) {
+        if (isAuthPage) {
+          window.location.href = "dashboard.html";
+        }
+        return true;
+      }
+    } catch (e) {
+      console.error("Auth check error:", e);
+      localStorage.removeItem("currentUser");
+    }
+  }
+
+  if (!isAuthPage) {
+    window.location.href = "index.html";
+    return false;
+  }
+  return false;
 }
 
 // Initialize app
-function init() {
-  const savedUser = localStorage.getItem("currentUser");
-  if (savedUser) {
-    currentUser = JSON.parse(savedUser);
-    loadAppData();
-    showMainApp();
+async function init() {
+  console.log("App initializing...");
+  initTheme();
+
+  const isAuthenticated = checkAuth();
+  if (!isAuthenticated) return; // Stop if redirected to login or on login page
+
+  // Load data based on current page
+  const currentPage = window.location.pathname.split("/").pop();
+  console.log("Current page:", currentPage);
+
+  if (currentPage === "dashboard.html") {
+    await loadUserData();
+    await loadFarmStatus(); // Load farm status to get total shares for percentage
+  } else if (currentPage === "tracker.html") {
+    await loadWaterHistory();
+  } else if (currentPage === "investment.html") {
+    await loadFarmStatus();
+    await loadInvestors();
   }
 }
 

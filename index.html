@@ -3,14 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Amancoin - Water Conservation & Farming</title>
+    <title>Amancoin - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <div class="app-background"></div>
     <div class="container">
-      <header>
-        <h1>Amancoin</h1>
-        <p>Save Water, Earn Points, Invest in Farms</p>
+      <header class="main-header">
+        <div class="header-content">
+          <div class="logo-container">
+            <i class="fa-solid fa-droplet logo-icon"></i>
+            <h1>Amancoin</h1>
+          </div>
+        </div>
+        <p class="tagline">Save Water, Earn Points, Invest in Farms</p>
       </header>
 
       <!-- Login/Register Section -->
@@ -34,133 +44,6 @@
             <button id="register-btn">Register</button>
           </div>
           <p id="auth-message"></p>
-        </div>
-      </div>
-
-      <!-- Main Application (hidden until login) -->
-      <div class="main-app" id="main-app" style="display: none">
-        <!-- User Info Section -->
-        <div class="user-section">
-          <div class="user-info">
-            <h2>Welcome, <span id="display-username"></span>!</h2>
-            <div class="stats">
-              <div class="stat-card">
-                <h3>Points</h3>
-                <p id="points">0</p>
-              </div>
-              <div class="stat-card">
-                <h3>Water Saved</h3>
-                <p id="water-saved">0 liters</p>
-              </div>
-              <div class="stat-card">
-                <h3>Farm Shares</h3>
-                <p id="user-shares">0</p>
-              </div>
-              <div class="stat-card">
-                <h3>Ownership</h3>
-                <p id="ownership-percentage">0%</p>
-              </div>
-            </div>
-            <button id="logout-btn" class="logout-btn">Logout</button>
-          </div>
-        </div>
-
-        <div class="main-content">
-          <!-- Water Tracker Section -->
-          <div class="water-tracker">
-            <h2>Monthly Water Usage Tracker</h2>
-            <div class="tracker-form">
-              <label for="water-usage">Monthly Water Usage (liters):</label>
-              <input
-                type="number"
-                id="water-usage"
-                min="0"
-                step="1"
-                placeholder="Enter monthly usage"
-              />
-              <button id="submit-usage">Submit Monthly Usage</button>
-            </div>
-            <div class="usage-info">
-              <p>Average Monthly Usage: <strong>4,500 liters</strong></p>
-              <p>Points: +1 per 10L saved, -1 per 20L over</p>
-            </div>
-            <div class="usage-tips">
-              <h3>Water Saving Tips</h3>
-              <ul>
-                <li>Fix leaky faucets - can save up to 60 liters per day</li>
-                <li>Take shorter showers - each minute saves ~10 liters</li>
-                <li>Install water-efficient fixtures</li>
-                <li>Collect rainwater for gardening</li>
-                <li>Only run full loads in washing machines and dishwashers</li>
-              </ul>
-            </div>
-            <div class="usage-history">
-              <h3>Recent Water Usage</h3>
-              <div id="usage-history-list"></div>
-            </div>
-          </div>
-
-          <!-- Investment Section -->
-          <div class="investment-section">
-            <h2>Farm Investment</h2>
-
-            <!-- Farm Status -->
-            <div class="farm-status">
-              <h3>Farm Status</h3>
-              <div class="farm-info">
-                <div class="farm-stat">
-                  <span>Total Shares:</span>
-                  <strong id="total-shares">10,000</strong>
-                </div>
-                <div class="farm-stat">
-                  <span>Available Shares:</span>
-                  <strong id="available-shares">10,000</strong>
-                </div>
-                <div class="farm-stat">
-                  <span>Share Price:</span>
-                  <strong id="share-price">10</strong> points
-                </div>
-                <div class="farm-stat">
-                  <span>Next Harvest:</span>
-                  <strong id="next-harvest"></strong>
-                </div>
-              </div>
-            </div>
-
-            <!-- Buy Shares -->
-            <div class="investment-form">
-              <h3>Buy Shares</h3>
-              <label for="shares-to-buy">Number of Shares:</label>
-              <input
-                type="number"
-                id="shares-to-buy"
-                min="1"
-                step="1"
-                placeholder="Enter shares to buy"
-              />
-              <div class="cost-display">
-                Cost: <span id="shares-cost">0</span> points
-              </div>
-              <button id="buy-shares">Buy Shares</button>
-            </div>
-
-            <!-- Investors List -->
-            <div class="investors-list">
-              <h3>Current Investors</h3>
-              <div id="investors-list"></div>
-            </div>
-
-            <!-- Harvest Section -->
-            <div class="harvest-section">
-              <h3>Harvest Crops</h3>
-              <p>
-                Harvest happens every 2 weeks. Profits are distributed based on
-                your share percentage.
-              </p>
-              <button id="harvest-btn">Check Harvest</button>
-              <div id="harvest-result"></div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

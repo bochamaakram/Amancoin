@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Amancoin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-background"></div>
+    <div class="container">
+      <header class="main-header">
+        <div class="header-content">
+          <div class="logo-container">
+            <i class="fa-solid fa-droplet logo-icon"></i>
+            <h1>Amancoin</h1>
+          </div>
+        </div>
+      </header>
+
+      <div class="main-app" id="main-app">
+        <div class="user-section">
+          <div class="user-info">
+            <h2>Welcome, <span id="display-username">User</span>!</h2>
+            <div class="stats">
+              <div class="stat-card">
+                <h3>Points</h3>
+                <p id="points">0</p>
+              </div>
+              <div class="stat-card">
+                <h3>Water Saved</h3>
+                <p id="water-saved">0 liters</p>
+              </div>
+              <div class="stat-card">
+                <h3>Farm Shares</h3>
+                <p id="user-shares">0</p>
+              </div>
+              <div class="stat-card">
+                <h3>Ownership</h3>
+                <p id="ownership-percentage">0%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="nav-item active">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="tracker.html" class="nav-item">
+        <i class="fa-solid fa-faucet-drip"></i>
+        <span>Tracker</span>
+      </a>
+      <a href="investment.html" class="nav-item">
+        <i class="fa-solid fa-wheat-awn"></i>
+        <span>Invest</span>
+      </a>
+      <a href="settings.html" class="nav-item">
+        <i class="fa-solid fa-gear"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <script src="script.js"></script>
+  </body>
+</html>

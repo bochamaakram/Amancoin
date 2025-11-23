@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Water Tracker - Amancoin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-background"></div>
+    <div class="container">
+      <header class="main-header">
+        <div class="header-content">
+          <div class="logo-container">
+            <i class="fa-solid fa-droplet logo-icon"></i>
+            <h1>Water Tracker</h1>
+          </div>
+        </div>
+      </header>
+
+      <div class="main-app" id="main-app">
+        <div class="water-tracker">
+          <div class="tracker-form">
+            <label for="water-usage">Monthly Water Usage (liters):</label>
+            <input
+              type="number"
+              id="water-usage"
+              min="0"
+              step="1"
+              placeholder="Enter monthly usage"
+            />
+            <button id="submit-usage">Submit Monthly Usage</button>
+          </div>
+          <div class="usage-info">
+            <p>Average Monthly Usage: <strong>4,500 liters</strong></p>
+            <p>Points: +1 per 10L saved, -1 per 20L over</p>
+          </div>
+          <div class="usage-tips">
+            <h3>Water Saving Tips</h3>
+            <ul>
+              <li>Fix leaky faucets - can save up to 60 liters per day</li>
+              <li>Take shorter showers - each minute saves ~10 liters</li>
+              <li>Install water-efficient fixtures</li>
+              <li>Collect rainwater for gardening</li>
+              <li>Only run full loads in washing machines and dishwashers</li>
+            </ul>
+          </div>
+          <div class="usage-history">
+            <h3>Recent Water Usage</h3>
+            <div id="usage-history-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="tracker.html" class="nav-item active">
+        <i class="fa-solid fa-faucet-drip"></i>
+        <span>Tracker</span>
+      </a>
+      <a href="investment.html" class="nav-item">
+        <i class="fa-solid fa-wheat-awn"></i>
+        <span>Invest</span>
+      </a>
+      <a href="settings.html" class="nav-item">
+        <i class="fa-solid fa-gear"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <script src="script.js"></script>
+  </body>
+</html>
